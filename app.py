@@ -20,7 +20,7 @@ if st.button("Predict"):
     proba = model.predict_proba(data)[0][1]*100
     if pred == 1:
         st.error(f"Diabetic - Risk: {proba:.1f}%")
-        st.write("Report: Glucose / BMI high hai, doctor se consult karein.")
+        st.write("Report: Glucose / BMI is high, please consult a doctor.")
     else:
         st.success(f"Non-Diabetic - Risk: {proba:.1f}%")
-        st.write("Report: Sab normal hai, healthy diet maintain rakhein.")
+        st.write("Report: All values are normal, maintain a healthy diet.")
