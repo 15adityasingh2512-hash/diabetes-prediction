@@ -1,26 +1,37 @@
 import streamlit as st
-import pickle
-import numpy as np
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 
-with open("model.pkl","rb") as f:
-    model = pickle.load(f)
+st.set_page_config(page_title="AI-Based Diabetes Prediction System")
+st.title("AI-Based Diabetes Prediction System")
+st.write("Enter the details to check Diabetes Risk")
 
-st.set_page_config(page_title="Diabetes Prediction")
-st.title("Diabetes Prediction System")
-st.write("BCA Project - Aditya Singh")
-
+# Inputs
 glucose = st.number_input("Glucose", 0, 300, 120)
 bp = st.number_input("Blood Pressure", 0, 200, 70)
 bmi = st.number_input("BMI", 0.0, 70.0, 25.0)
-age = st.number_input("Age", 1, 100, 30)
+age = st.number_input("Age", 0, 120, 30)
+
+# Model ko live train kar rahe hai - pickle ka error nahi aayega
+@st.cache_resource
+def train_model():
+    df = pd.read_csv("diabetes.csv")
+    X = df[['Glucose','BloodPressure','BMI','Age']]
+    y = df['Outcome']
+    model = RandomForestClassifier()
+    model.fit(X, y)
+    return model
+
+model = train_model()
 
 if st.button("Predict"):
-    data = np.array([[glucose, bp, bmi, age]])
-    pred = model.predict(data)[0]
-    proba = model.predict_proba(data)[0][1]*100
-    if pred == 1:
-        st.error(f"Diabetic - Risk: {proba:.1f}%")
-        st.write("Report: Glucose / BMI is high, please consult a doctor.")
+    data = [[glucose, bp, bmi, age]]
+    result = model.predict(data)[0]
+    prob = model.predict_proba(data)[0][1] * 100
+
+    if result == 1:
+        st.error(f"Diabetic - Risk: {prob:.1f}%")
+        st.write("Please consult a doctor.")
     else:
-        st.success(f"Non-Diabetic - Risk: {proba:.1f}%")
-        st.write("Report: All values are normal, maintain a healthy diet.")
+        st.success(f"Non-Diabetic - Risk: {prob:.1f}%")
+        st.write("You are safe, maintain healthy lifestyle.")
