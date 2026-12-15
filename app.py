@@ -15,7 +15,9 @@ age = st.number_input("Age", 0, 120, 30)
 # Model ko live train kar rahe hai - pickle ka error nahi aayega
 @st.cache_resource
 def train_model():
-    df = pd.read_csv("diabetes.csv")
+   url = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.csv"
+cols = ['Pregnancies','Glucose','BloodPressure','SkinThickness','Insulin','BMI','DiabetesPedigreeFunction','Age','Outcome']
+df = pd.read_csv(url, names=cols)
     X = df[['Glucose','BloodPressure','BMI','Age']]
     y = df['Outcome']
     model = RandomForestClassifier()
